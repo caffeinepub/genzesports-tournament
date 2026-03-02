@@ -1,0 +1,82 @@
+{
+  "kind": "build_request",
+  "title": "Slot management based on admin approval/disapproval status",
+  "projectName": "GenZesports Tournament",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-14",
+      "text": "Update the backend Motoko actor so that when a registration's status is set to 'disapproved' via updateRegistrationStatus, the tournament's registeredSlots count is decremented by 1 (but never below 0). When a registration's status is set to 'approved', the tournament's registeredSlots count is incremented by 1 (if not already counted). Ensure idempotency: approving an already-approved registration or disapproving an already-disapproved registration must not double-count the slot change.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-recent"
+        ],
+        "quotes": [
+          "when the admin disapproval the player then the player. Is kicked from the tournament and then the admin give approval to player the join the tournament"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Calling updateRegistrationStatus with 'disapproved' on a 'pending' or 'approved' registration decrements that tournament's registeredSlots by 1.",
+        "Calling updateRegistrationStatus with 'approved' on a 'pending' or 'disapproved' registration increments that tournament's registeredSlots by 1.",
+        "Calling updateRegistrationStatus with the same status a registration already has causes no slot change.",
+        "registeredSlots never goes below 0.",
+        "The updated slot count is immediately reflected when the tournament list is queried."
+      ]
+    },
+    {
+      "id": "REQ-15",
+      "text": "Update the public-facing Tournaments page and TournamentCard component so that the displayed available slots (totalSlots minus registeredSlots) reflects the live backend value after any admin approval or disapproval action. The slot count shown on tournament cards must stay accurate as registrations are approved or disapproved.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-recent"
+        ],
+        "quotes": [
+          "when the admin disapproval the player then the player. Is kicked from the tournament",
+          "admin give approval to player the join the tournament"
+        ]
+      },
+      "acceptanceCriteria": [
+        "After an admin disapproves a registration, the tournament's available slot count on the public page increases by 1 (one slot freed).",
+        "After an admin approves a registration, the tournament's available slot count on the public page decreases by 1 (one slot occupied).",
+        "The tournaments query is invalidated/refetched after any updateRegistrationStatus mutation so the public page always shows up-to-date slot numbers.",
+        "TournamentCard does not show negative available slots."
+      ]
+    },
+    {
+      "id": "REQ-16",
+      "text": "In the AdminPanel Registrations tab, after the admin clicks 'Approve' or 'Disapprove', display a clear visual indicator (e.g., a toast notification or inline status update) confirming that the player has been approved (joined the tournament) or disapproved (removed from the tournament). The status badge on the registration row must update immediately to reflect the new status.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-recent"
+        ],
+        "quotes": [
+          "when the admin disapproval the player then the player. Is kicked from the tournament",
+          "admin give approval to player the join the tournament"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Clicking 'Approve' shows a success toast such as 'Player approved — slot confirmed' and updates the status badge to 'Approved'.",
+        "Clicking 'Disapprove' shows a success toast such as 'Player disapproved — removed from tournament' and updates the status badge to 'Disapproved'.",
+        "The registrations list refreshes immediately after either action without requiring a full page reload.",
+        "Error states (e.g., backend failure) are surfaced via an error toast."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not change the registration creation flow — slot increment on initial registration submission remains unchanged.",
+    "Slot adjustments must only occur inside updateRegistrationStatus based on status transitions, not on initial registration.",
+    "All Motoko logic must remain in backend/main.mo (single-actor architecture)."
+  ],
+  "nonGoals": [
+    "Sending email or push notifications to players when their status changes.",
+    "Allowing players to view their own registration status on the public page.",
+    "Automatic re-registration after being disapproved."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

@@ -1,0 +1,176 @@
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+    --background: 0.1 0 0;
+    --foreground: 0.95 0 0;
+    --card: 0.13 0 0;
+    --card-foreground: 0.95 0 0;
+    --popover: 0.15 0 0;
+    --popover-foreground: 0.95 0 0;
+    --primary: 0.82 0.18 145;
+    --primary-foreground: 0.08 0 0;
+    --secondary: 0.18 0 0;
+    --secondary-foreground: 0.95 0 0;
+    --muted: 0.18 0 0;
+    --muted-foreground: 0.55 0 0;
+    --accent: 0.78 0.17 85;
+    --accent-foreground: 0.08 0 0;
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0 0;
+    --border: 0.22 0 0;
+    --input: 0.2 0 0;
+    --ring: 0.82 0.18 145;
+    --chart-1: 0.82 0.18 145;
+    --chart-2: 0.78 0.17 85;
+    --chart-3: 0.6 0.15 200;
+    --chart-4: 0.7 0.2 30;
+    --chart-5: 0.65 0.22 300;
+    --sidebar: 0.12 0 0;
+    --sidebar-foreground: 0.95 0 0;
+    --sidebar-primary: 0.82 0.18 145;
+    --sidebar-primary-foreground: 0.08 0 0;
+    --sidebar-accent: 0.18 0 0;
+    --sidebar-accent-foreground: 0.95 0 0;
+    --sidebar-border: 0.22 0 0;
+    --sidebar-ring: 0.82 0.18 145;
+
+    /* Custom esports tokens */
+    --neon-green: oklch(0.82 0.18 145);
+    --neon-green-glow: oklch(0.82 0.18 145 / 0.4);
+    --gold: oklch(0.78 0.17 85);
+    --gold-glow: oklch(0.78 0.17 85 / 0.4);
+    --dark-bg: oklch(0.1 0 0);
+    --dark-card: oklch(0.13 0 0);
+    --dark-card-hover: oklch(0.16 0 0);
+    --dark-border: oklch(0.22 0 0);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+    background-color: oklch(0.1 0 0);
+  }
+
+  h1, h2, h3 {
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  h4, h5, h6 {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+  }
+}
+
+@layer utilities {
+  .font-orbitron {
+    font-family: 'Orbitron', sans-serif;
+  }
+
+  .font-rajdhani {
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .glow-green {
+    box-shadow: 0 0 10px var(--neon-green-glow), 0 0 20px var(--neon-green-glow), inset 0 0 10px var(--neon-green-glow);
+  }
+
+  .glow-gold {
+    box-shadow: 0 0 10px var(--gold-glow), 0 0 20px var(--gold-glow), inset 0 0 10px var(--gold-glow);
+  }
+
+  .glow-border-green {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 8px var(--neon-green-glow), 0 0 16px var(--neon-green-glow);
+  }
+
+  .glow-border-gold {
+    border-color: var(--gold);
+    box-shadow: 0 0 8px var(--gold-glow), 0 0 16px var(--gold-glow);
+  }
+
+  .text-neon-green {
+    color: var(--neon-green);
+  }
+
+  .text-gold {
+    color: var(--gold);
+  }
+
+  .text-glow-green {
+    color: var(--neon-green);
+    text-shadow: 0 0 10px var(--neon-green-glow), 0 0 20px var(--neon-green-glow);
+  }
+
+  .text-glow-gold {
+    color: var(--gold);
+    text-shadow: 0 0 10px var(--gold-glow), 0 0 20px var(--gold-glow);
+  }
+
+  .card-esports {
+    background: oklch(0.13 0 0);
+    border: 1px solid oklch(0.22 0 0);
+    transition: all 0.3s ease;
+  }
+
+  .card-esports:hover {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 12px var(--neon-green-glow);
+    background: oklch(0.16 0 0);
+  }
+
+  .btn-neon {
+    background: transparent;
+    border: 1px solid var(--neon-green);
+    color: var(--neon-green);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+  }
+
+  .btn-neon:hover {
+    background: var(--neon-green);
+    color: oklch(0.08 0 0);
+    box-shadow: 0 0 15px var(--neon-green-glow);
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: oklch(0.08 0 0);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+  }
+
+  .btn-gold:hover {
+    box-shadow: 0 0 15px var(--gold-glow);
+    filter: brightness(1.1);
+  }
+
+  .hero-gradient {
+    background: linear-gradient(135deg, oklch(0.1 0 0) 0%, oklch(0.12 0.02 145) 50%, oklch(0.1 0 0) 100%);
+  }
+
+  .scanline {
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      oklch(0 0 0 / 0.03) 2px,
+      oklch(0 0 0 / 0.03) 4px
+    );
+  }
+}

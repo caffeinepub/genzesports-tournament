@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 13,
+  "summary": "GenZesports Tournament website with admin panel. Admin can log in with genZeSports2026@gmail.com and password GenZ@2026, create/manage tournaments, and manage payments (UPI: 7087568640@fam with QR code). Public users can view tournaments and register; each registration increments the slot count by 1. Players upload a payment screenshot during registration; admin can review registrations and approve or disapprove each one based on payment verification.",
+  "architectural_notes": [
+    "Admin login is email-restricted to genZeSports2026@gmail.com",
+    "UPI payment ID: 7087568640@fam; QR code to be displayed in payment section",
+    "Tournament slot count increments by +1 for each player registration",
+    "Admin login password is GenZ@2026 (both email and password are required)",
+    "Player registrations require a payment screenshot upload; admin reviews and approves/disapproves each registration",
+    "Disapproval removes player from tournament (decrements registeredSlots); approval confirms player participation (increments or confirms registeredSlots)"
+  ],
+  "known_issues": [
+    "Admin cannot create tournaments — backend tournament creation not properly wired up"
+  ],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-build-an-admin-login-page-that-accepts-an-email-and-password-only-the-email-genzesports2026-gmail-com-is-permitted-to-access-the-admin-panel-display-an-error-for-any-other-email-store-the-session-in-react-state-no-internet-identity-required",
+      "title": "Build an Admin Login page that accepts an email and password. Only the email genZeSports2026@gmail.com is permitted to access the admin panel. Display an error for any other email. Store the session in React state (no Internet Identity required).",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-an-admin-panel-dashboard-accessible-only-after-login-with-two-sections-1-tournament-management-a-form-to-create-new-tournaments-name-game-date-prize-pool-entry-fee-total-slots-description-and-a-list-of-existing-tournaments-with-edit-and-delete-actions-2-payment-section-displays-the-upi-id-7087568640-fam-prominently-and-shows-the-uploaded-qr-code-image-stored-as-frontend-public-assets-generated-upi-qr-png",
+      "title": "Build an Admin Panel dashboard (accessible only after login) with two sections: (1) Tournament Management — a form to create new tournaments (name, game, date, prize pool, entry fee, total slots, description) and a list of existing tournaments with edit and delete actions; (2) Payment Section — displays the UPI ID '7087568640@fam' prominently and shows the uploaded QR code image (stored as frontend/public/assets/generated/upi-qr.png).",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-a-public-facing-home-tournaments-page-that-fetches-and-displays-all-tournaments-created-by-the-admin-each-tournament-card-should-show-name-game-date-prize-pool-entry-fee-and-available-slots-total-minus-registered-include-a-register-button-on-each-card-that-opens-a-registration-form-player-name-email-phone-on-successful-registration-the-slot-count-updates-immediately",
+      "title": "Build a public-facing Home/Tournaments page that fetches and displays all tournaments created by the admin. Each tournament card should show name, game, date, prize pool, entry fee, and available slots (total minus registered). Include a Register button on each card that opens a registration form (player name, email, phone). On successful registration, the slot count updates immediately.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-consistent-gaming-themed-visual-design-across-the-entire-website-dark-background-near-black-neon-green-and-gold-accent-colors-bold-esports-style-typography-glowing-card-borders-and-a-hero-section-on-the-public-page-with-the-site-name-genzesports-tournament-and-a-tagline-ensure-the-design-is-coherent-on-both-public-and-admin-pages",
+      "title": "Apply a consistent gaming-themed visual design across the entire website: dark background (near-black), neon green and gold accent colors, bold esports-style typography, glowing card borders, and a hero section on the public page with the site name 'GenZesports Tournament' and a tagline. Ensure the design is coherent on both public and admin pages.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-registrationform-component-to-include-a-payment-step-before-final-submission-after-the-player-fills-in-their-name-email-and-phone-display-a-payment-section-showing-the-upi-id-7087568640-fam-and-the-qr-code-image-from-frontend-public-assets-generated-upi-qr-png-include-a-copy-to-clipboard-button-for-the-upi-id-add-a-checkbox-or-confirmation-button-labeled-i-have-completed-the-payment-that-the-player-must-acknowledge-before-the-register-submit-button-becomes-active",
+      "title": "Update the RegistrationForm component to include a payment step before final submission. After the player fills in their name, email, and phone, display a payment section showing the UPI ID '7087568640@fam' and the QR code image from 'frontend/public/assets/generated/upi-qr.png'. Include a copy-to-clipboard button for the UPI ID. Add a checkbox or confirmation button labeled 'I have completed the payment' that the player must acknowledge before the Register/Submit button becomes active.",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-audit-and-fix-the-tournament-creation-flow-in-the-admin-panel-ensure-the-tournamentform-component-correctly-calls-the-createtournament-mutation-from-usequeries-ts-that-the-mutation-invokes-the-backend-actor-s-createtournament-function-with-all-required-fields-name-game-date-prizepool-entryfee-totalslots-description-and-that-on-success-the-tournament-list-is-invalidated-and-refreshed-so-the-newly-created-tournament-appears-immediately-in-tournamentlist",
+      "title": "Audit and fix the tournament creation flow in the Admin Panel. Ensure the TournamentForm component correctly calls the createTournament mutation from useQueries.ts, that the mutation invokes the backend actor's createTournament function with all required fields (name, game, date, prizePool, entryFee, totalSlots, description), and that on success the tournament list is invalidated and refreshed so the newly created tournament appears immediately in TournamentList.",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-payment-screenshot-upload-field-to-the-registrationform-component-step-2-payment-step-after-the-player-confirms-i-have-completed-the-payment-display-a-file-input-that-accepts-image-files-jpeg-png-etc-the-screenshot-must-be-uploaded-before-the-final-submit-button-becomes-active-store-the-screenshot-as-a-base64-encoded-blob-alongside-the-registration-record-in-the-backend",
+      "title": "Add a payment screenshot upload field to the RegistrationForm component (Step 2, payment step). After the player confirms 'I have completed the payment', display a file input that accepts image files (JPEG, PNG, etc.). The screenshot must be uploaded before the final Submit button becomes active. Store the screenshot as a base64-encoded blob alongside the registration record in the backend.",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-registrations-tab-or-section-to-the-adminpanel-page-that-lists-all-player-registrations-across-all-tournaments-for-each-registration-display-player-name-email-phone-tournament-name-registration-status-badge-pending-approved-disapproved-the-uploaded-payment-screenshot-as-a-viewable-thumbnail-that-can-be-enlarged-on-click-and-two-action-buttons-approve-and-disapprove-clicking-approve-or-disapprove-calls-the-updateregistrationstatus-mutation-and-immediately-refreshes-the-list",
+      "title": "Add a 'Registrations' tab (or section) to the AdminPanel page that lists all player registrations across all tournaments. For each registration, display: player name, email, phone, tournament name, registration status badge (Pending / Approved / Disapproved), the uploaded payment screenshot (as a viewable thumbnail that can be enlarged on click), and two action buttons — 'Approve' and 'Disapprove'. Clicking Approve or Disapprove calls the updateRegistrationStatus mutation and immediately refreshes the list.",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-react-query-hook-useupdateregistrationstatus-in-usequeries-ts-that-calls-the-backend-updateregistrationstatus-function-and-invalidates-the-registrations-query-on-success",
+      "title": "Add a React Query hook `useUpdateRegistrationStatus` in useQueries.ts that calls the backend `updateRegistrationStatus` function and invalidates the registrations query on success.",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-public-facing-tournaments-page-and-tournamentcard-component-so-that-the-displayed-available-slots-totalslots-minus-registeredslots-reflects-the-live-backend-value-after-any-admin-approval-or-disapproval-action-the-slot-count-shown-on-tournament-cards-must-stay-accurate-as-registrations-are-approved-or-disapproved",
+      "title": "Update the public-facing Tournaments page and TournamentCard component so that the displayed available slots (totalSlots minus registeredSlots) reflects the live backend value after any admin approval or disapproval action. The slot count shown on tournament cards must stay accurate as registrations are approved or disapproved.",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-in-the-adminpanel-registrations-tab-after-the-admin-clicks-approve-or-disapprove-display-a-clear-visual-indicator-e-g-a-toast-notification-or-inline-status-update-confirming-that-the-player-has-been-approved-joined-the-tournament-or-disapproved-removed-from-the-tournament-the-status-badge-on-the-registration-row-must-update-immediately-to-reflect-the-new-status",
+      "title": "In the AdminPanel Registrations tab, after the admin clicks 'Approve' or 'Disapprove', display a clear visual indicator (e.g., a toast notification or inline status update) confirming that the player has been approved (joined the tournament) or disapproved (removed from the tournament). The status badge on the registration row must update immediately to reflect the new status.",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Admin login page restricted to genZeSports2026@gmail.com",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Admin panel with tournament creation and management section",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Payment section in admin panel with UPI ID 7087568640@fam and QR code display",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Public tournament listing page that updates when admin creates/edits tournaments",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Player registration for tournaments with slot counter that increments by 1 on each registration",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Create a Motoko backend actor that stores tournaments (id, name, game, date, prizePool, entryFee, totalSlots, registeredSlots, description, status) and player registrations (tournamentId, playerName, playerEmail, phone). Expose query functions to list all tournaments and update functions to create/edit/delete tournaments (admin only) and register a player (increments registeredSlots by 1).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Set admin panel login password to GenZ@2026 (email: genZeSports2026@gmail.com, password: GenZ@2026)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Update the hardcoded admin credentials in AuthContext.tsx so that login requires both the email genZeSports2026@gmail.com AND the password GenZ@2026. The login function must validate both fields; if either the email or password does not match, display an error message.",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Add a payment section to the tournament registration flow: show UPI ID and QR code during registration so players can complete payment before submitting their registration",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Verify the backend Motoko actor's createTournament function accepts all tournament fields (name, game, date, prizePool, entryFee, totalSlots, description, status) and returns a result that the frontend can use to confirm success or handle errors. Fix any type mismatches between the frontend call arguments and the Motoko function signature.",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Players must upload a payment screenshot during registration. The screenshot is stored and visible to the admin in the admin panel under each registration entry.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Admin panel shows a list of all player registrations with their payment screenshot. Admin can approve or disapprove each registration; the player's registration status reflects this decision.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Update the backend Motoko actor to extend the PlayerRegistration type with two new fields: (1) paymentScreenshot: Text (base64-encoded image data), and (2) status: Text with a default value of 'pending' (other values: 'approved', 'disapproved'). Add an update function `updateRegistrationStatus(registrationId: Nat, status: Text): async Result.Result<(), Text>` that allows the admin to set a registration's status to 'approved' or 'disapproved'. Ensure existing data is preserved via migration.",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "When admin disapproves a player registration, the player is kicked from the tournament (slot count decrements). When admin approves a registration, the player officially joins the tournament (slot count increments or is confirmed). Registration status reflects active participation accordingly.",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Update the backend Motoko actor so that when a registration's status is set to 'disapproved' via updateRegistrationStatus, the tournament's registeredSlots count is decremented by 1 (but never below 0). When a registration's status is set to 'approved', the tournament's registeredSlots count is incremented by 1 (if not already counted). Ensure idempotency: approving an already-approved registration or disapproving an already-disapproved registration must not double-count the slot change.",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "GenZesports Tournament",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}
