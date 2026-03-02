@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useRegisterPlayer } from '../hooks/useQueries';
-import { Tournament, ExternalBlob } from '../backend';
+import { Tournament } from '../backend';
 import {
   Dialog,
   DialogContent,
@@ -50,7 +50,8 @@ export default function RegistrationForm({ tournament, open, onClose }: Registra
   const [copied, setCopied] = useState(false);
   const [success, setSuccess] = useState(false);
   const [error, setError] = useState('');
-  const [screenshotBlob, setScreenshotBlob] = useState<ExternalBlob | null>(null);
+  // Store raw bytes instead of ExternalBlob — the mutation handles conversion
+  const [screenshotBytes, setScreenshotBytes] = useState<Uint8Array<ArrayBuffer> | null>(null);
   const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -69,15 +70,13 @@ export default function RegistrationForm({ tournament, open, onClose }: Registra
     const previewUrl = URL.createObjectURL(file);
     setScreenshotPreview(previewUrl);
 
-    // Convert to ExternalBlob
+    // Convert to Uint8Array<ArrayBuffer>
     const arrayBuffer = await file.arrayBuffer();
-    const uint8Array = new Uint8Array(arrayBuffer);
-    const blob = ExternalBlob.fromBytes(uint8Array);
-    setScreenshotBlob(blob);
+    setScreenshotBytes(new Uint8Array(arrayBuffer) as Uint8Array<ArrayBuffer>);
   };
 
   const handleRemoveScreenshot = () => {
-    setScreenshotBlob(null);
+    setScreenshotBytes(null);
     if (screenshotPreview) {
       URL.revokeObjectURL(screenshotPreview);
       setScreenshotPreview(null);
@@ -97,7 +96,7 @@ export default function RegistrationForm({ tournament, open, onClose }: Registra
         playerName,
         playerEmail,
         phone,
-        paymentScreenshot: screenshotBlob,
+        paymentScreenshot: screenshotBytes,
       });
       setSuccess(true);
     } catch (err: unknown) {
@@ -128,12 +127,12 @@ export default function RegistrationForm({ tournament, open, onClose }: Registra
     if (screenshotPreview) {
       URL.revokeObjectURL(screenshotPreview);
     }
-    setScreenshotBlob(null);
+    setScreenshotBytes(null);
     setScreenshotPreview(null);
     onClose();
   };
 
-  const canSubmit = paymentConfirmed && screenshotBlob !== null;
+  const canSubmit = paymentConfirmed && screenshotBytes !== null;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -413,7 +412,7 @@ export default function RegistrationForm({ tournament, open, onClose }: Registra
               </Label>
             </div>
 
-            {!screenshotBlob && paymentConfirmed && (
+            {!screenshotBytes && paymentConfirmed && (
               <p className="text-xs text-amber-400 font-inter flex items-center gap-1.5">
                 <ImageIcon className="w-3.5 h-3.5" />
                 Please upload your payment screenshot to proceed.
@@ -445,15 +444,15 @@ export default function RegistrationForm({ tournament, open, onClose }: Registra
                 type="button"
                 disabled={!canSubmit || registerMutation.isPending}
                 onClick={handleSubmit}
-                className="flex-1 bg-neon-green text-dark-bg hover:bg-neon-green/90 font-rajdhani font-700 uppercase tracking-wider disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 bg-neon-green text-dark-bg hover:bg-neon-green/90 font-rajdhani font-700 uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {registerMutation.isPending ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Registering...
+                    <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                    Submitting...
                   </>
                 ) : (
-                  'Confirm & Register'
+                  'Submit Registration'
                 )}
               </Button>
             </div>

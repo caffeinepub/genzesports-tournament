@@ -1,49 +1,40 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Slot management based on admin approval/disapproval status",
+  "title": "Fix admin tournament creation — wire up backend and frontend end-to-end",
   "requirements": [
     {
-      "id": "REQ-15",
-      "summary": "Update the public-facing Tournaments page and TournamentCard component so that the displayed available slots (totalSlots minus registeredSlots) reflects the live backend value after any admin approval or disapproval action",
+      "id": "REQ-18",
+      "summary": "Fix the `useCreateTournament` mutation to correctly call the backend actor's `createTournament` function with all required fields, map types properly, and invalidate the tournaments query on success",
       "acceptanceCriteria": [
-        "After an admin disapproves a registration, the tournament's available slot count on the public page increases by 1 (one slot freed).",
-        "After an admin approves a registration, the tournament's available slot count on the public page decreases by 1 (one slot occupied).",
-        "The tournaments query is invalidated/refetched after any updateRegistrationStatus mutation so the public page always shows up-to-date slot numbers.",
-        "TournamentCard does not show negative available slots."
+        "The mutation passes all fields (name, game, date, prizePool, entryFee, totalSlots, description, status) to the actor call.",
+        "Field types match what the backend expects (e.g., numbers are passed as BigInt/Nat where required).",
+        "On mutation success, the tournaments query is invalidated and the list refetches automatically.",
+        "On mutation error, an error message is surfaced to the caller."
       ],
       "file_operations": [
         {
           "path": "frontend/src/hooks/useQueries.ts",
           "operation": "modify",
-          "description": "Modify the useUpdateRegistrationStatus mutation to invalidate the 'tournaments' query key after successfully updating a registration status. This ensures that the public Tournaments page and TournamentCard components automatically refetch the latest tournament data, including updated registeredSlots counts, whenever an admin approves or disapproves a registration."
-        },
-        {
-          "path": "frontend/src/components/TournamentCard.tsx",
-          "operation": "modify",
-          "description": "Add a safeguard to ensure that the available slots calculation (totalSlots minus registeredSlots) never displays a negative number. Clamp the result to a minimum of 0 using Math.max(0, availableSlots) before rendering the slot count in the UI."
+          "description": "Fix the `useCreateTournament` mutation to call `actor.createTournament(name, game, date, prizePool, entryFee, totalSlots, description)` with all seven parameters in the correct order. Ensure numeric fields (prizePool, entryFee, totalSlots) are passed as BigInt. On mutation success, invalidate the 'tournaments' query key using `queryClient.invalidateQueries({ queryKey: ['tournaments'] })` so the list refetches automatically. On mutation error, return the error message to the caller for display."
         }
       ]
     },
     {
-      "id": "REQ-16",
-      "summary": "In the AdminPanel Registrations tab, after the admin clicks 'Approve' or 'Disapprove', display a clear visual indicator confirming that the player has been approved or disapproved, and update the status badge immediately",
+      "id": "REQ-19",
+      "summary": "Fix the `TournamentForm` component to correctly invoke `useCreateTournament` for new tournaments and `useUpdateTournament` for edits, show success toast on completion, reset/close the form, and display clear error messages on failure",
       "acceptanceCriteria": [
-        "Clicking 'Approve' shows a success toast such as 'Player approved — slot confirmed' and updates the status badge to 'Approved'.",
-        "Clicking 'Disapprove' shows a success toast such as 'Player disapproved — removed from tournament' and updates the status badge to 'Disapproved'.",
-        "The registrations list refreshes immediately after either action without requiring a full page reload.",
-        "Error states (e.g., backend failure) are surfaced via an error toast."
+        "Submitting the form with valid data calls the `createTournament` mutation exactly once.",
+        "A success toast (e.g., 'Tournament created successfully') appears after a successful create.",
+        "The form resets and/or closes after a successful submission.",
+        "If the backend returns an error, the form displays a user-visible error message without crashing.",
+        "The newly created tournament appears in the TournamentList immediately after creation without requiring a manual page refresh."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/components/RegistrationsList.tsx",
+          "path": "frontend/src/components/TournamentForm.tsx",
           "operation": "modify",
-          "description": "Add toast notifications using the Sonner toast library (already configured in App.tsx) to display success messages when the admin approves ('Player approved — slot confirmed') or disapproves ('Player disapproved — removed from tournament') a registration. Handle mutation errors by displaying an error toast with the failure reason. Ensure the status badge updates immediately by relying on the query invalidation that refetches the registrations list after the mutation completes."
-        },
-        {
-          "path": "frontend/src/hooks/useQueries.ts",
-          "operation": "modify",
-          "description": "Ensure the useUpdateRegistrationStatus mutation invalidates both the 'registrations' query key (with the tournamentId parameter) and the 'tournaments' query key on success, so that the RegistrationsList component and the public Tournaments page both refresh with the latest data immediately after an approval or disapproval action."
+          "description": "Fix the `onSubmit` handler to correctly invoke `useCreateTournament` mutation for new tournaments. Await the mutation result, show a success toast (e.g., 'Tournament created successfully') using the existing Sonner toast library, and reset/close the form after success. If the mutation fails, display a user-visible error message (e.g., via toast or inline error display) without crashing. Ensure numeric fields (prizePool, entryFee, totalSlots) are passed as BigInt to match the backend's expected argument types. For edit mode, ensure `useUpdateTournament` is invoked correctly with all required fields including status."
         }
       ]
     }

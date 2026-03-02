@@ -1,17 +1,52 @@
 {
   "kind": "spec_vs_diff_report",
   "version": "1.0",
-  "generatedAt": "2026-03-02T18:55:40.585Z",
-  "summary": "The diff implements all three requirements. REQ-14 is addressed in backend/main.mo with idempotent slot adjustment logic in updateRegistrationStatus. REQ-15 is addressed in TournamentCard.tsx (clamping availableSlots to 0) and useQueries.ts (invalidating 'tournaments' query after updateRegistrationStatus). REQ-16 is addressed in RegistrationsList.tsx (status badge updates, immediate refresh) and useQueries.ts (toast messages for approve/disapprove/error). All acceptance criteria appear to be met.",
-  "missing_requirements": [],
-  "hallucinated_features": [],
-  "confidence": 0.87,
+  "generatedAt": "2026-03-02T19:16:06.263Z",
+  "summary": "The diff implements most of the requested requirements. REQ-17 (backend createTournament fix) is partially implemented but has deviations: the function does not return Result.Result<Nat, Text> and does not accept a 'status' parameter. REQ-18 (useQueries.ts mutation) is largely implemented but the 'status' field is missing from the mutation call. REQ-19 (TournamentForm) is well implemented with success toast, error display, form reset, and query invalidation.",
+  "missing_requirements": [
+    {
+      "id": "REQ-17",
+      "requirement": "The createTournament function must return Result.Result<Nat, Text> with #ok(newId) on success and #err(message) on failure",
+      "reason": "The backend createTournament in backend/main.mo returns async Text (the tournamentId as a string), not Result.Result<Nat, Text>. There is no #ok/#err wrapping and the return type is Text not Nat.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-17",
+      "requirement": "The createTournament function must accept the 'status' field as a parameter",
+      "reason": "The backend createTournament function signature in backend/main.mo does not include a 'status' parameter and hardcodes status = 'Upcoming'. The AC explicitly lists 'status' as a required field.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-18",
+      "requirement": "The mutation must pass the 'status' field to the actor call",
+      "reason": "The useCreateTournament mutation in useQueries.ts does not include 'status' in its data type or in the actor.createTournament call, because the backend itself does not accept it. The AC lists status as a required field.",
+      "evidence": [
+        "frontend/src/hooks/useQueries.ts"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "The createTournament backend function uses the tournament name as the tournament ID (tournamentId = name), which is not specified in the requirements and could cause collisions",
+      "reason": "The build request does not specify how the tournament ID should be generated. Using the name as an ID is an undocumented design choice not requested.",
+      "evidence": [
+        "backend/main.mo"
+      ]
+    }
+  ],
+  "confidence": 0.82,
   "changed_files": [
     "backend/main.mo",
     "frontend-file-summaries.txt",
-    "frontend/src/components/RegistrationsList.tsx",
-    "frontend/src/components/TournamentCard.tsx",
+    "frontend/src/components/RegistrationForm.tsx",
+    "frontend/src/components/TournamentForm.tsx",
     "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/AdminLogin.tsx",
+    "frontend/src/pages/AdminPanel.tsx",
     "project_state.json"
   ]
 }

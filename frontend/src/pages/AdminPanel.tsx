@@ -1,81 +1,46 @@
-import { useState } from 'react';
-import { useGetAllTournaments, useCreateTournament, useUpdateTournament } from '../hooks/useQueries';
-import TournamentForm from '../components/TournamentForm';
-import TournamentList from '../components/TournamentList';
-import RegistrationsList from '../components/RegistrationsList';
-import { Tournament } from '../backend';
-import { useAuth } from '../contexts/AuthContext';
-import { useNavigate } from '@tanstack/react-router';
+import React, { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Trophy, CreditCard, Plus, LogOut, Shield, Copy, CheckCheck, Gamepad2, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import {
+  Plus,
+  Trophy,
+  Users,
+  CreditCard,
+  LogIn,
+  Loader2,
+  Shield,
+  LogOut,
+  Copy,
+  CheckCheck,
+  Gamepad2,
+} from 'lucide-react';
+import TournamentList from '../components/TournamentList';
+import TournamentForm from '../components/TournamentForm';
+import RegistrationsList from '../components/RegistrationsList';
+import { useInternetIdentity } from '../hooks/useInternetIdentity';
+import { useGetAllTournaments } from '../hooks/useQueries';
+import { useAuth } from '../contexts/AuthContext';
+import { useNavigate } from '@tanstack/react-router';
+import { Tournament } from '../backend';
 import { toast } from 'sonner';
 
 export default function AdminPanel() {
   const { logout, adminEmail } = useAuth();
   const navigate = useNavigate();
+  const { identity, login: iiLogin, loginStatus, isInitializing } = useInternetIdentity();
   const { data: tournaments, isLoading } = useGetAllTournaments();
-  const createMutation = useCreateTournament();
-  const updateMutation = useUpdateTournament();
 
   const [editingTournament, setEditingTournament] = useState<Tournament | null>(null);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [copiedUpi, setCopiedUpi] = useState(false);
 
   const UPI_ID = '7087568640@fam';
+  const isIILoggingIn = loginStatus === 'logging-in';
 
   const handleLogout = () => {
     logout();
     navigate({ to: '/' });
-  };
-
-  const handleCreate = async (data: {
-    name: string; game: string; date: string;
-    prizePool: string; entryFee: string; totalSlots: string;
-    description: string; status: string;
-  }) => {
-    try {
-      await createMutation.mutateAsync({
-        name: data.name,
-        game: data.game,
-        date: data.date,
-        prizePool: BigInt(data.prizePool || '0'),
-        entryFee: BigInt(data.entryFee || '0'),
-        totalSlots: BigInt(data.totalSlots || '0'),
-        description: data.description,
-      });
-      setShowCreateForm(false);
-      toast.success('Tournament created successfully!');
-    } catch (err) {
-      toast.error('Failed to create tournament. Please try again.');
-    }
-  };
-
-  const handleUpdate = async (data: {
-    name: string; game: string; date: string;
-    prizePool: string; entryFee: string; totalSlots: string;
-    description: string; status: string;
-  }) => {
-    if (!editingTournament) return;
-    try {
-      await updateMutation.mutateAsync({
-        id: editingTournament.id,
-        name: data.name,
-        game: data.game,
-        date: data.date,
-        prizePool: BigInt(data.prizePool || '0'),
-        entryFee: BigInt(data.entryFee || '0'),
-        totalSlots: BigInt(data.totalSlots || '0'),
-        registeredSlots: editingTournament.registeredSlots,
-        description: data.description,
-        status: data.status,
-      });
-      setEditingTournament(null);
-      toast.success('Tournament updated successfully!');
-    } catch {
-      toast.error('Failed to update tournament. Please try again.');
-    }
   };
 
   const handleCopyUpi = () => {
@@ -83,6 +48,57 @@ export default function AdminPanel() {
     setCopiedUpi(true);
     setTimeout(() => setCopiedUpi(false), 2000);
   };
+
+  const handleEdit = (tournament: Tournament) => {
+    setEditingTournament(tournament);
+    setShowCreateForm(false);
+  };
+
+  const handleFormSuccess = () => {
+    setShowCreateForm(false);
+    setEditingTournament(null);
+  };
+
+  const handleFormCancel = () => {
+    setShowCreateForm(false);
+    setEditingTournament(null);
+  };
+
+  // If no Internet Identity, show a prompt to connect
+  if (!identity) {
+    return (
+      <div className="min-h-screen bg-dark-bg flex items-center justify-center p-4">
+        <div className="bg-dark-card border border-dark-border rounded-lg p-8 max-w-md w-full text-center space-y-6">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gold/10 border border-gold/30 mb-2">
+            <LogIn className="w-8 h-8 text-gold" />
+          </div>
+          <div>
+            <h2 className="font-orbitron text-xl font-bold text-foreground mb-2">Identity Required</h2>
+            <p className="text-muted-foreground text-sm leading-relaxed font-inter">
+              To create or manage tournaments, you must connect with Internet Identity. This grants your account admin permissions on the blockchain.
+            </p>
+          </div>
+          <Button
+            onClick={() => iiLogin()}
+            disabled={isIILoggingIn || isInitializing}
+            className="w-full bg-neon-green text-dark-bg font-orbitron font-bold hover:bg-neon-green/90 hover:shadow-neon-green"
+          >
+            {isIILoggingIn || isInitializing ? (
+              <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Connecting...</>
+            ) : (
+              'CONNECT INTERNET IDENTITY'
+            )}
+          </Button>
+          <button
+            onClick={handleLogout}
+            className="text-muted-foreground hover:text-foreground text-sm transition-colors font-rajdhani"
+          >
+            ← Back to site
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-dark-bg">
@@ -190,11 +206,9 @@ export default function AdminPanel() {
                 <div className="p-5">
                   <TournamentForm
                     key={editingTournament?.id ?? 'create'}
-                    initialValues={editingTournament ?? undefined}
-                    onSubmit={editingTournament ? handleUpdate : handleCreate}
-                    isLoading={editingTournament ? updateMutation.isPending : createMutation.isPending}
-                    onCancel={editingTournament ? () => setEditingTournament(null) : () => setShowCreateForm(false)}
-                    mode={editingTournament ? 'edit' : 'create'}
+                    tournament={editingTournament ?? undefined}
+                    onSuccess={handleFormSuccess}
+                    onCancel={handleFormCancel}
                   />
                 </div>
               )}
@@ -212,10 +226,7 @@ export default function AdminPanel() {
                 <TournamentList
                   tournaments={tournaments ?? []}
                   isLoading={isLoading}
-                  onEdit={(t) => {
-                    setEditingTournament(t);
-                    setShowCreateForm(false);
-                  }}
+                  onEdit={handleEdit}
                 />
               </div>
             </div>

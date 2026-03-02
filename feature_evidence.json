@@ -2,10 +2,9 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-update-the-public-facing-tournaments-page-and-tournamentcard-component-so-that-the-displayed-available-slots-totalslots-minus-registeredslots-reflects-the-live-backend-value-after-any-admin-approval-or-disapproval-action-the-slot-count-shown-on-tournament-cards-must-stay-accurate-as-registrations-are-approved-or-disapproved",
-      "featureTitle": "Update the public-facing Tournaments page and TournamentCard component so that the displayed available slots (totalSlots minus registeredSlots) reflects the live backend value after any admin approval or disapproval action. The slot count shown on tournament cards must stay accurate as registrations are approved or disapproved.",
+      "featureId": "feature-fix-the-usecreatetournament-mutation-in-frontend-src-hooks-usequeries-ts-to-correctly-call-the-backend-actor-s-createtournament-function-with-all-required-fields-mapped-to-the-exact-argument-names-and-types-expected-by-the-motoko-function-on-success-invalidate-both-the-tournaments-query-and-the-tournament-list-cache-so-newly-created-tournaments-appear-immediately",
+      "featureTitle": "Fix the `useCreateTournament` mutation in `frontend/src/hooks/useQueries.ts` to correctly call the backend actor's `createTournament` function with all required fields mapped to the exact argument names and types expected by the Motoko function. On success, invalidate both the tournaments query and the tournament list cache so newly created tournaments appear immediately.",
       "files": [
-        "frontend/src/components/TournamentCard.tsx",
         "frontend/src/hooks/useQueries.ts"
       ],
       "components": [
@@ -18,16 +17,15 @@
         "authorization@4.0.0"
       ],
       "testIds": [
-        "REQ-15"
+        "REQ-18"
       ],
       "confidence": "high"
     },
     {
-      "featureId": "feature-in-the-adminpanel-registrations-tab-after-the-admin-clicks-approve-or-disapprove-display-a-clear-visual-indicator-e-g-a-toast-notification-or-inline-status-update-confirming-that-the-player-has-been-approved-joined-the-tournament-or-disapproved-removed-from-the-tournament-the-status-badge-on-the-registration-row-must-update-immediately-to-reflect-the-new-status",
-      "featureTitle": "In the AdminPanel Registrations tab, after the admin clicks 'Approve' or 'Disapprove', display a clear visual indicator (e.g., a toast notification or inline status update) confirming that the player has been approved (joined the tournament) or disapproved (removed from the tournament). The status badge on the registration row must update immediately to reflect the new status.",
+      "featureId": "feature-fix-the-tournamentform-component-in-frontend-src-components-tournamentform-tsx-to-correctly-invoke-the-usecreatetournament-mutation-for-new-tournaments-and-the-useupdatetournament-mutation-for-edits-ensure-the-form-s-onsubmit-handler-waits-for-the-mutation-result-shows-a-success-toast-on-completion-and-resets-closes-the-form-display-a-clear-error-message-if-the-mutation-fails",
+      "featureTitle": "Fix the `TournamentForm` component in `frontend/src/components/TournamentForm.tsx` to correctly invoke the `useCreateTournament` mutation (for new tournaments) and the `useUpdateTournament` mutation (for edits). Ensure the form's `onSubmit` handler waits for the mutation result, shows a success toast on completion, and resets/closes the form. Display a clear error message if the mutation fails.",
       "files": [
-        "frontend/src/components/RegistrationsList.tsx",
-        "frontend/src/hooks/useQueries.ts"
+        "frontend/src/components/TournamentForm.tsx"
       ],
       "components": [
         "blob-storage@4.0.0",
@@ -39,7 +37,7 @@
         "authorization@4.0.0"
       ],
       "testIds": [
-        "REQ-16"
+        "REQ-19"
       ],
       "confidence": "high"
     }

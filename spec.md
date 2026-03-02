@@ -1,11 +1,11 @@
 # Specification
 
 ## Summary
-**Goal:** Make tournament slot counts dynamically reflect admin approval/disapproval actions, so that approving a player occupies a slot and disapproving a player frees a slot.
+**Goal:** Fix the admin tournament creation flow end-to-end by wiring up the backend Motoko `createTournament` function to the frontend mutation and form submission.
 
 **Planned changes:**
-- Update the backend Motoko actor so that `updateRegistrationStatus` increments `registeredSlots` when a registration is set to `approved` and decrements it when set to `disapproved`, with idempotency (no double-counting if status is unchanged) and a floor of 0.
-- Update the public Tournaments page and TournamentCard component to refetch tournament data after any status change, ensuring displayed available slots (totalSlots minus registeredSlots) stay accurate and never show negative values.
-- In the AdminPanel Registrations tab, show a success toast after approving ("Player approved — slot confirmed") or disapproving ("Player disapproved — removed from tournament"), immediately update the status badge on the registration row, and surface backend errors via an error toast.
+- Fix the backend Motoko actor's `createTournament` function to accept all required fields with correct types and return a `Result.Result<Nat, Text>` as a public shared update call
+- Fix the `useCreateTournament` mutation in `useQueries.ts` to correctly call the backend actor with all required fields mapped to the proper types, and invalidate the tournaments query on success
+- Fix the `TournamentForm` component to correctly invoke the create/update mutations, show a success toast on completion, reset/close the form, and display an error message on failure
 
-**User-visible outcome:** When an admin approves or disapproves a player registration, the tournament's available slot count updates immediately on the public page, and the admin sees instant toast feedback and a live status badge update in the registrations panel.
+**User-visible outcome:** Admins can successfully create tournaments from the admin panel — the form submits without errors, a success toast appears, and the new tournament shows up immediately in the tournament list.

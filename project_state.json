@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "projectStateVersion": 13,
+  "projectStateVersion": 15,
   "summary": "GenZesports Tournament website with admin panel. Admin can log in with genZeSports2026@gmail.com and password GenZ@2026, create/manage tournaments, and manage payments (UPI: 7087568640@fam with QR code). Public users can view tournaments and register; each registration increments the slot count by 1. Players upload a payment screenshot during registration; admin can review registrations and approve or disapprove each one based on payment verification.",
   "architectural_notes": [
     "Admin login is email-restricted to genZeSports2026@gmail.com",
@@ -13,7 +13,7 @@
   "known_issues": [
     "Admin cannot create tournaments — backend tournament creation not properly wired up"
   ],
-  "isFixRequest": false,
+  "isFixRequest": true,
   "existing_features": [
     {
       "id": "feature-build-an-admin-login-page-that-accepts-an-email-and-password-only-the-email-genzesports2026-gmail-com-is-permitted-to-access-the-admin-panel-display-an-error-for-any-other-email-store-the-session-in-react-state-no-internet-identity-required",
@@ -100,6 +100,22 @@
       "title": "In the AdminPanel Registrations tab, after the admin clicks 'Approve' or 'Disapprove', display a clear visual indicator (e.g., a toast notification or inline status update) confirming that the player has been approved (joined the tournament) or disapproved (removed from the tournament). The status badge on the registration row must update immediately to reflect the new status.",
       "reqIds": [
         "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-usecreatetournament-mutation-in-frontend-src-hooks-usequeries-ts-to-correctly-call-the-backend-actor-s-createtournament-function-with-all-required-fields-mapped-to-the-exact-argument-names-and-types-expected-by-the-motoko-function-on-success-invalidate-both-the-tournaments-query-and-the-tournament-list-cache-so-newly-created-tournaments-appear-immediately",
+      "title": "Fix the `useCreateTournament` mutation in `frontend/src/hooks/useQueries.ts` to correctly call the backend actor's `createTournament` function with all required fields mapped to the exact argument names and types expected by the Motoko function. On success, invalidate both the tournaments query and the tournament list cache so newly created tournaments appear immediately.",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-tournamentform-component-in-frontend-src-components-tournamentform-tsx-to-correctly-invoke-the-usecreatetournament-mutation-for-new-tournaments-and-the-useupdatetournament-mutation-for-edits-ensure-the-form-s-onsubmit-handler-waits-for-the-mutation-result-shows-a-success-toast-on-completion-and-resets-closes-the-form-display-a-clear-error-message-if-the-mutation-fails",
+      "title": "Fix the `TournamentForm` component in `frontend/src/components/TournamentForm.tsx` to correctly invoke the `useCreateTournament` mutation (for new tournaments) and the `useUpdateTournament` mutation (for edits). Ensure the form's `onSubmit` handler waits for the mutation result, shows a success toast on completion, and resets/closes the form. Display a clear error message if the mutation fails.",
+      "reqIds": [
+        "REQ-19"
       ],
       "version": 1
     }
@@ -202,6 +218,14 @@
       "summary": "Update the backend Motoko actor so that when a registration's status is set to 'disapproved' via updateRegistrationStatus, the tournament's registeredSlots count is decremented by 1 (but never below 0). When a registration's status is set to 'approved', the tournament's registeredSlots count is incremented by 1 (if not already counted). Ensure idempotency: approving an already-approved registration or disapproving an already-disapproved registration must not double-count the slot change.",
       "reqIds": [
         "REQ-14"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Audit and fix the backend Motoko actor's `createTournament` function to ensure it accepts all required fields (name, game, date, prizePool, entryFee, totalSlots, description, status), uses the correct argument types (Text for strings, Nat/Int for numbers), and returns a `Result.Result<Nat, Text>` so the frontend can confirm success or handle errors. Verify the function is exposed as a public `shared` update call.",
+      "reqIds": [
+        "REQ-17"
       ],
       "status": "pending"
     }

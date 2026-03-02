@@ -1,13 +1,26 @@
-import { useState, useEffect } from 'react';
-import { Tournament } from '../backend';
+import React, { useState, useEffect } from 'react';
+import { useCreateTournament, useUpdateTournament } from '../hooks/useQueries';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Loader2, Plus, Save } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Loader2, X } from 'lucide-react';
+import type { Tournament } from '../backend';
 
-interface TournamentFormData {
+interface TournamentFormProps {
+  tournament?: Tournament;
+  onSuccess?: () => void;
+  onCancel?: () => void;
+}
+
+interface FormData {
   name: string;
   game: string;
   date: string;
@@ -18,15 +31,7 @@ interface TournamentFormData {
   status: string;
 }
 
-interface TournamentFormProps {
-  initialValues?: Tournament;
-  onSubmit: (data: TournamentFormData) => void;
-  isLoading: boolean;
-  onCancel?: () => void;
-  mode: 'create' | 'edit';
-}
-
-const defaultValues: TournamentFormData = {
+const defaultFormData: FormData = {
   name: '',
   game: '',
   date: '',
@@ -34,167 +39,274 @@ const defaultValues: TournamentFormData = {
   entryFee: '',
   totalSlots: '',
   description: '',
-  status: 'upcoming',
+  status: 'Upcoming',
 };
 
-export default function TournamentForm({ initialValues, onSubmit, isLoading, onCancel, mode }: TournamentFormProps) {
-  const [form, setForm] = useState<TournamentFormData>(defaultValues);
+export default function TournamentForm({ tournament, onSuccess, onCancel }: TournamentFormProps) {
+  const isEditMode = !!tournament;
+  const createMutation = useCreateTournament();
+  const updateMutation = useUpdateTournament();
+
+  const [formData, setFormData] = useState<FormData>(defaultFormData);
+  const [formError, setFormError] = useState('');
 
   useEffect(() => {
-    if (initialValues) {
-      setForm({
-        name: initialValues.name,
-        game: initialValues.game,
-        date: initialValues.date,
-        prizePool: String(Number(initialValues.prizePool)),
-        entryFee: String(Number(initialValues.entryFee)),
-        totalSlots: String(Number(initialValues.totalSlots)),
-        description: initialValues.description,
-        status: initialValues.status,
+    if (tournament) {
+      setFormData({
+        name: tournament.name,
+        game: tournament.game,
+        date: tournament.date,
+        prizePool: tournament.prizePool.toString(),
+        entryFee: tournament.entryFee.toString(),
+        totalSlots: tournament.totalSlots.toString(),
+        description: tournament.description,
+        status: tournament.status,
       });
     } else {
-      setForm(defaultValues);
+      setFormData(defaultFormData);
     }
-  }, [initialValues]);
+  }, [tournament]);
 
-  const handleChange = (field: keyof TournamentFormData, value: string) => {
-    setForm(prev => ({ ...prev, [field]: value }));
+  const handleChange = (field: keyof FormData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormError('');
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(form);
+    setFormError('');
+
+    // Validate numeric fields
+    const prizePool = Number(formData.prizePool);
+    const entryFee = Number(formData.entryFee);
+    const totalSlots = Number(formData.totalSlots);
+
+    if (!formData.name.trim()) { setFormError('Tournament name is required.'); return; }
+    if (!formData.game.trim()) { setFormError('Game name is required.'); return; }
+    if (!formData.date.trim()) { setFormError('Date is required.'); return; }
+    if (isNaN(prizePool) || prizePool < 0) { setFormError('Prize pool must be a valid number.'); return; }
+    if (isNaN(entryFee) || entryFee < 0) { setFormError('Entry fee must be a valid number.'); return; }
+    if (isNaN(totalSlots) || totalSlots <= 0) { setFormError('Total slots must be greater than 0.'); return; }
+
+    try {
+      if (isEditMode && tournament) {
+        await updateMutation.mutateAsync({
+          id: tournament.id,
+          name: formData.name.trim(),
+          game: formData.game.trim(),
+          date: formData.date.trim(),
+          prizePool,
+          entryFee,
+          totalSlots,
+          registeredSlots: Number(tournament.registeredSlots),
+          description: formData.description.trim(),
+          status: formData.status,
+        });
+      } else {
+        await createMutation.mutateAsync({
+          name: formData.name.trim(),
+          game: formData.game.trim(),
+          date: formData.date.trim(),
+          prizePool,
+          entryFee,
+          totalSlots,
+          description: formData.description.trim(),
+        });
+      }
+      // Reset form and notify parent
+      setFormData(defaultFormData);
+      onSuccess?.();
+    } catch (err: any) {
+      const msg = err?.message ?? 'An error occurred';
+      setFormError(
+        msg.includes('Unauthorized')
+          ? 'Unauthorized: Please ensure you are logged in as admin with Internet Identity.'
+          : msg
+      );
+    }
   };
 
-  const inputClass = "bg-dark-bg border-dark-border focus:border-neon-green focus:ring-neon-green/20 text-foreground font-inter placeholder:text-muted-foreground/50";
-  const labelClass = "font-rajdhani font-600 text-foreground/80 uppercase tracking-wider text-xs";
+  const isPending = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-1.5">
-          <Label className={labelClass}>Tournament Name *</Label>
-          <Input
-            value={form.name}
-            onChange={(e) => handleChange('name', e.target.value)}
-            placeholder="e.g. GenZ Championship S1"
-            required
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label className={labelClass}>Game *</Label>
-          <Input
-            value={form.game}
-            onChange={(e) => handleChange('game', e.target.value)}
-            placeholder="e.g. BGMI, Free Fire, Valorant"
-            required
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label className={labelClass}>Date *</Label>
-          <Input
-            type="date"
-            value={form.date}
-            onChange={(e) => handleChange('date', e.target.value)}
-            required
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label className={labelClass}>Status *</Label>
-          <Select value={form.status} onValueChange={(v) => handleChange('status', v)}>
-            <SelectTrigger className={inputClass}>
-              <SelectValue placeholder="Select status" />
-            </SelectTrigger>
-            <SelectContent className="bg-dark-card border-dark-border">
-              <SelectItem value="upcoming" className="text-gold focus:bg-dark-bg focus:text-gold">Upcoming</SelectItem>
-              <SelectItem value="active" className="text-neon-green focus:bg-dark-bg focus:text-neon-green">Active</SelectItem>
-              <SelectItem value="completed" className="text-muted-foreground focus:bg-dark-bg">Completed</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="space-y-1.5">
-          <Label className={labelClass}>Prize Pool (₹) *</Label>
-          <Input
-            type="number"
-            value={form.prizePool}
-            onChange={(e) => handleChange('prizePool', e.target.value)}
-            placeholder="e.g. 10000"
-            min="0"
-            required
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label className={labelClass}>Entry Fee (₹) *</Label>
-          <Input
-            type="number"
-            value={form.entryFee}
-            onChange={(e) => handleChange('entryFee', e.target.value)}
-            placeholder="e.g. 100"
-            min="0"
-            required
-            className={inputClass}
-          />
-        </div>
-
-        <div className="space-y-1.5 md:col-span-2">
-          <Label className={labelClass}>Total Slots *</Label>
-          <Input
-            type="number"
-            value={form.totalSlots}
-            onChange={(e) => handleChange('totalSlots', e.target.value)}
-            placeholder="e.g. 64"
-            min="1"
-            required
-            className={inputClass}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label className={labelClass}>Description</Label>
-        <Textarea
-          value={form.description}
-          onChange={(e) => handleChange('description', e.target.value)}
-          placeholder="Tournament rules, format, prizes breakdown..."
-          rows={3}
-          className={`${inputClass} resize-none`}
-        />
-      </div>
-
-      <div className="flex gap-3 pt-2">
+    <div className="bg-dark-card border border-dark-border rounded-lg p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-orbitron text-xl font-bold text-white">
+          {isEditMode ? 'EDIT TOURNAMENT' : 'CREATE TOURNAMENT'}
+        </h2>
         {onCancel && (
-          <Button
-            type="button"
-            variant="outline"
+          <button
             onClick={onCancel}
-            className="flex-1 border-dark-border text-foreground/70 hover:bg-dark-bg font-rajdhani font-600 uppercase tracking-wider"
+            className="text-gray-500 hover:text-gray-300 transition-colors"
           >
-            Cancel
-          </Button>
+            <X className="w-5 h-5" />
+          </button>
         )}
-        <Button
-          type="submit"
-          disabled={isLoading}
-          className="flex-1 bg-neon-green text-dark-bg hover:bg-neon-green/90 hover:shadow-neon-green font-rajdhani font-700 uppercase tracking-wider"
-        >
-          {isLoading ? (
-            <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving...</>
-          ) : mode === 'create' ? (
-            <><Plus className="w-4 h-4 mr-2" />Create Tournament</>
-          ) : (
-            <><Save className="w-4 h-4 mr-2" />Update Tournament</>
-          )}
-        </Button>
       </div>
-    </form>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {/* Name */}
+          <div className="space-y-2">
+            <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+              TOURNAMENT NAME *
+            </Label>
+            <Input
+              value={formData.name}
+              onChange={(e) => handleChange('name', e.target.value)}
+              placeholder="e.g. BGMI Pro League Season 1"
+              className="bg-dark-bg border-dark-border text-white placeholder-gray-600 focus:border-neon-green/50"
+              required
+            />
+          </div>
+
+          {/* Game */}
+          <div className="space-y-2">
+            <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+              GAME *
+            </Label>
+            <Input
+              value={formData.game}
+              onChange={(e) => handleChange('game', e.target.value)}
+              placeholder="e.g. BGMI, Free Fire, Valorant"
+              className="bg-dark-bg border-dark-border text-white placeholder-gray-600 focus:border-neon-green/50"
+              required
+            />
+          </div>
+
+          {/* Date */}
+          <div className="space-y-2">
+            <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+              DATE *
+            </Label>
+            <Input
+              type="date"
+              value={formData.date}
+              onChange={(e) => handleChange('date', e.target.value)}
+              className="bg-dark-bg border-dark-border text-white focus:border-neon-green/50"
+              required
+            />
+          </div>
+
+          {/* Prize Pool */}
+          <div className="space-y-2">
+            <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+              PRIZE POOL (₹) *
+            </Label>
+            <Input
+              type="number"
+              min="0"
+              value={formData.prizePool}
+              onChange={(e) => handleChange('prizePool', e.target.value)}
+              placeholder="e.g. 10000"
+              className="bg-dark-bg border-dark-border text-white placeholder-gray-600 focus:border-neon-green/50"
+              required
+            />
+          </div>
+
+          {/* Entry Fee */}
+          <div className="space-y-2">
+            <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+              ENTRY FEE (₹) *
+            </Label>
+            <Input
+              type="number"
+              min="0"
+              value={formData.entryFee}
+              onChange={(e) => handleChange('entryFee', e.target.value)}
+              placeholder="e.g. 100"
+              className="bg-dark-bg border-dark-border text-white placeholder-gray-600 focus:border-neon-green/50"
+              required
+            />
+          </div>
+
+          {/* Total Slots */}
+          <div className="space-y-2">
+            <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+              TOTAL SLOTS *
+            </Label>
+            <Input
+              type="number"
+              min="1"
+              value={formData.totalSlots}
+              onChange={(e) => handleChange('totalSlots', e.target.value)}
+              placeholder="e.g. 100"
+              className="bg-dark-bg border-dark-border text-white placeholder-gray-600 focus:border-neon-green/50"
+              required
+            />
+          </div>
+        </div>
+
+        {/* Description */}
+        <div className="space-y-2">
+          <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+            DESCRIPTION
+          </Label>
+          <Textarea
+            value={formData.description}
+            onChange={(e) => handleChange('description', e.target.value)}
+            placeholder="Tournament details, rules, format..."
+            rows={3}
+            className="bg-dark-bg border-dark-border text-white placeholder-gray-600 focus:border-neon-green/50 resize-none"
+          />
+        </div>
+
+        {/* Status (edit mode only) */}
+        {isEditMode && (
+          <div className="space-y-2">
+            <Label className="text-gray-300 font-rajdhani font-semibold text-sm">
+              STATUS
+            </Label>
+            <Select
+              value={formData.status}
+              onValueChange={(value) => handleChange('status', value)}
+            >
+              <SelectTrigger className="bg-dark-bg border-dark-border text-white focus:border-neon-green/50">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="bg-dark-card border-dark-border">
+                <SelectItem value="Upcoming" className="text-white hover:bg-dark-bg">Upcoming</SelectItem>
+                <SelectItem value="Live" className="text-white hover:bg-dark-bg">Live</SelectItem>
+                <SelectItem value="Completed" className="text-white hover:bg-dark-bg">Completed</SelectItem>
+                <SelectItem value="Cancelled" className="text-white hover:bg-dark-bg">Cancelled</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        {/* Error */}
+        {formError && (
+          <div className="bg-red-500/10 border border-red-500/30 rounded px-4 py-3 text-red-400 text-sm">
+            {formError}
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className="flex gap-3 pt-2">
+          <Button
+            type="submit"
+            disabled={isPending}
+            className="bg-neon-green text-dark-bg font-orbitron font-bold hover:bg-neon-green/90 flex items-center gap-2"
+          >
+            {isPending ? (
+              <><Loader2 className="w-4 h-4 animate-spin" /> {isEditMode ? 'Updating...' : 'Creating...'}</>
+            ) : (
+              isEditMode ? 'UPDATE TOURNAMENT' : 'CREATE TOURNAMENT'
+            )}
+          </Button>
+          {onCancel && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={isPending}
+              className="border-dark-border text-gray-400 hover:text-white hover:border-gray-500"
+            >
+              Cancel
+            </Button>
+          )}
+        </div>
+      </form>
+    </div>
   );
 }
